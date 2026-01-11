@@ -66,12 +66,26 @@ const OrganizationDetail = () => {
     const representatives: OrganizationMember[] = [];
     const regularMembers: OrganizationMember[] = [];
 
+    // Member positions that should be in "Members" section, not officers
+    const memberPositions = [
+      "mamamahayag",
+      "tagapag-anyo",
+      "tagapaganyo",
+      "member"
+    ];
+
     members.forEach((member) => {
       const pos = member.position?.toLowerCase() || "";
       // Remove periods and normalize for comparison
       const normalizedPos = pos.replace(/\./g, "").replace(/\s+/g, " ").trim();
       
-      if (
+      // Check if it's explicitly a member position first
+      const isMemberPosition = memberPositions.some(mp => normalizedPos.includes(mp));
+      
+      if (isMemberPosition) {
+        regularMembers.push(member);
+      } else if (
+        // English officer titles
         normalizedPos.includes("president") ||
         normalizedPos.includes("vice") ||
         normalizedPos.includes("secretary") ||
@@ -88,7 +102,17 @@ const OrganizationDetail = () => {
         normalizedPos.includes("coordinator") ||
         normalizedPos.includes("director") ||
         normalizedPos.includes("editor") ||
-        normalizedPos.includes("manager")
+        normalizedPos.includes("manager") ||
+        // Filipino officer titles (publications/newspapers)
+        normalizedPos.includes("punong patnugot") ||
+        normalizedPos.includes("patnugot") ||
+        normalizedPos.includes("katuwang") ||
+        normalizedPos.includes("tagapag-payo") ||
+        normalizedPos.includes("tagapagpayo") ||
+        normalizedPos.includes("litratista") ||
+        normalizedPos.includes("tagaguhit") ||
+        normalizedPos.includes("punong") ||
+        normalizedPos.includes("pahina")
       ) {
         officers.push(member);
       } else if (normalizedPos.includes("representative") || normalizedPos.includes("grade")) {
