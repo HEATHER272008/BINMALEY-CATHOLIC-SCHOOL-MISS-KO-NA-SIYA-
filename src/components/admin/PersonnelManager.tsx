@@ -44,6 +44,7 @@ interface Personnel {
 
 const DEPARTMENTS = [
   "Administration",
+  "Elementary Department",
   "Junior High School",
   "Senior High School",
   "Support Staff",
