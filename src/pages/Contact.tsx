@@ -1,16 +1,52 @@
+import { useState, useEffect } from "react";
 import PageHeader from "@/components/PageHeader";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { MapPin, Phone, Mail, Clock, Facebook } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+
+interface ContactInfo {
+  address: string | null;
+  phone: string | null;
+  email: string | null;
+  office_hours: string | null;
+  google_maps_embed: string | null;
+}
 
 const Contact = () => {
+  const [contactInfo, setContactInfo] = useState<ContactInfo | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchContactInfo = async () => {
+      const { data } = await supabase
+        .from("contact_info")
+        .select("*")
+        .limit(1)
+        .maybeSingle();
+
+      if (data) {
+        setContactInfo(data);
+      }
+      setLoading(false);
+    };
+
+    fetchContactInfo();
+  }, []);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // Placeholder form submission
     alert("This is a placeholder form. In production, this would send your message.");
   };
+
+  // Default values if no data from database
+  const address = contactInfo?.address || "Barangay Poblacion, Binmaley, Pangasinan, Philippines\nBinmaley, Pangasinan\nPhilippines 2417";
+  const phone = contactInfo?.phone || "(075) 540-0145\nMobile: +63 910 088 9436";
+  const email = contactInfo?.email || "binmaleycs@yahoo.com";
+  const officeHours = contactInfo?.office_hours || "Monday - Friday: 8:00 AM - 5:00 PM\nSaturday: 8:00 AM - 12:00 PM\nSunday: Closed";
+  const googleMapsEmbed = contactInfo?.google_maps_embed;
 
   return (
     <div className="min-h-screen">
@@ -36,10 +72,8 @@ const Contact = () => {
                     </div>
                     <div>
                       <h3 className="font-serif font-bold text-primary mb-2">Address</h3>
-                      <p className="text-muted-foreground">
-                        Barangay Poblacion, Binmaley, Pangasinan, Philippines<br />
-                        Binmaley, Pangasinan<br />
-                        Philippines 2417
+                      <p className="text-muted-foreground whitespace-pre-line">
+                        {address}
                       </p>
                     </div>
                   </div>
@@ -54,9 +88,8 @@ const Contact = () => {
                     </div>
                     <div>
                       <h3 className="font-serif font-bold text-primary mb-2">Phone</h3>
-                      <p className="text-muted-foreground">
-                        (075) 540-0145<br />
-                        Mobile: +63 910 088 9436
+                      <p className="text-muted-foreground whitespace-pre-line">
+                        {phone}
                       </p>
                     </div>
                   </div>
@@ -72,7 +105,7 @@ const Contact = () => {
                     <div>
                       <h3 className="font-serif font-bold text-primary mb-2">Email</h3>
                       <p className="text-muted-foreground">
-                        binmaleycs@yahoo.com<br />
+                        {email}
                       </p>
                     </div>
                   </div>
@@ -87,10 +120,8 @@ const Contact = () => {
                     </div>
                     <div>
                       <h3 className="font-serif font-bold text-primary mb-2">Office Hours</h3>
-                      <p className="text-muted-foreground">
-                        Monday - Friday: 8:00 AM - 5:00 PM<br />
-                        Saturday: 8:00 AM - 12:00 PM<br />
-                        Sunday: Closed
+                      <p className="text-muted-foreground whitespace-pre-line">
+                        {officeHours}
                       </p>
                     </div>
                   </div>
@@ -196,24 +227,31 @@ const Contact = () => {
           </div>
         </div>
 
-        {/* Google Maps Placeholder */}
+        {/* Google Maps */}
         <div className="mt-16">
           <h2 className="text-3xl font-serif font-bold text-primary mb-8 text-center">
             Visit Our Campus
           </h2>
           <Card className="border-0 shadow-lg overflow-hidden">
             <CardContent className="p-0">
-              <div className="bg-secondary h-96 flex items-center justify-center">
-                <div className="text-center p-8">
-                  <MapPin className="h-12 w-12 text-primary mx-auto mb-4" />
-                  <p className="text-muted-foreground text-lg mb-2">
-                    [Google Maps Embed Placeholder]
-                  </p>
-                  <p className="text-sm text-muted-foreground">
-                    Replace this with an embedded Google Maps iframe showing the school location
-                  </p>
+              {googleMapsEmbed ? (
+                <div 
+                  className="h-96 w-full"
+                  dangerouslySetInnerHTML={{ __html: googleMapsEmbed }}
+                />
+              ) : (
+                <div className="bg-secondary h-96 flex items-center justify-center">
+                  <div className="text-center p-8">
+                    <MapPin className="h-12 w-12 text-primary mx-auto mb-4" />
+                    <p className="text-muted-foreground text-lg mb-2">
+                      [Google Maps Embed Placeholder]
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      Add a Google Maps embed code in the admin panel to show the school location
+                    </p>
+                  </div>
                 </div>
-              </div>
+              )}
             </CardContent>
           </Card>
         </div>

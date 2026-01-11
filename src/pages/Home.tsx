@@ -1,11 +1,38 @@
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { GraduationCap, Heart, Users, BookOpen } from "lucide-react";
-import heroImage from "@/assets/school-building.jpg";
+import { supabase } from "@/integrations/supabase/client";
+import heroImageFallback from "@/assets/school-building.jpg";
 import studentsImage from "@/assets/students-studying.jpg";
 
+interface HomeContent {
+  hero_title: string;
+  hero_subtitle: string | null;
+  hero_image_url: string | null;
+  why_choose_title: string;
+}
+
 const Home = () => {
+  const [content, setContent] = useState<HomeContent | null>(null);
+
+  useEffect(() => {
+    const fetchContent = async () => {
+      const { data } = await supabase
+        .from("home_content")
+        .select("*")
+        .limit(1)
+        .maybeSingle();
+
+      if (data) {
+        setContent(data);
+      }
+    };
+
+    fetchContent();
+  }, []);
+
   const highlights = [
     {
       icon: GraduationCap,
@@ -29,6 +56,11 @@ const Home = () => {
     },
   ];
 
+  const heroTitle = content?.hero_title || "Welcome to Binmaley Catholic School";
+  const heroSubtitle = content?.hero_subtitle || "Nurturing minds, hearts, and souls through excellence in Catholic education.";
+  const heroImage = content?.hero_image_url || heroImageFallback;
+  const whyChooseTitle = content?.why_choose_title || "Why Choose BCSI?";
+
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
@@ -44,10 +76,10 @@ const Home = () => {
         <div className="container mx-auto px-4 relative z-10 text-primary-foreground">
           <div className="max-w-3xl">
             <h1 className="text-5xl md:text-6xl font-serif font-bold mb-6 leading-tight">
-              Welcome to Binmaley Catholic School
+              {heroTitle}
             </h1>
             <p className="text-xl md:text-2xl mb-8 opacity-90">
-              Nurturing minds, hearts, and souls through excellence in Catholic education.
+              {heroSubtitle}
             </p>
             <div className="flex flex-wrap gap-4">
               <Link to="/enrollment">
@@ -101,7 +133,7 @@ const Home = () => {
       <section className="py-16 bg-secondary">
         <div className="container mx-auto px-4">
           <h2 className="text-4xl font-serif font-bold text-primary text-center mb-12">
-            Why Choose BCSI?
+            {whyChooseTitle}
           </h2>
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
             {highlights.map((highlight, index) => (
