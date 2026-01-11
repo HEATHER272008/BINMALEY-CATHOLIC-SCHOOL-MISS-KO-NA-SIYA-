@@ -68,17 +68,30 @@ const OrganizationDetail = () => {
 
     members.forEach((member) => {
       const pos = member.position?.toLowerCase() || "";
+      // Remove periods and normalize for comparison
+      const normalizedPos = pos.replace(/\./g, "").replace(/\s+/g, " ").trim();
+      
       if (
-        pos.includes("president") ||
-        pos.includes("vice") ||
-        pos.includes("secretary") ||
-        pos.includes("treasurer") ||
-        pos.includes("auditor") ||
-        pos.includes("pio") ||
-        pos.includes("officer")
+        normalizedPos.includes("president") ||
+        normalizedPos.includes("vice") ||
+        normalizedPos.includes("secretary") ||
+        normalizedPos.includes("treasurer") ||
+        normalizedPos.includes("auditor") ||
+        normalizedPos.includes("pio") ||
+        normalizedPos.includes("officer") ||
+        normalizedPos.includes("committee chair") ||
+        normalizedPos.includes("chairperson") ||
+        normalizedPos.includes("chair:") ||
+        normalizedPos.includes("chairs:") ||
+        normalizedPos.includes("head") ||
+        normalizedPos.includes("leader") ||
+        normalizedPos.includes("coordinator") ||
+        normalizedPos.includes("director") ||
+        normalizedPos.includes("editor") ||
+        normalizedPos.includes("manager")
       ) {
         officers.push(member);
-      } else if (pos.includes("representative") || pos.includes("grade")) {
+      } else if (normalizedPos.includes("representative") || normalizedPos.includes("grade")) {
         representatives.push(member);
       } else {
         regularMembers.push(member);
